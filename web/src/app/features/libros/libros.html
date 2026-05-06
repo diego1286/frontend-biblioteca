@@ -1,0 +1,255 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div style="padding: 1.5rem">
+  <div
+    style="
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      "
+    >
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #1e293b">
+          Catálogo de Libros
+        </h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.95rem">
+          Gestiona el inventario de la biblioteca y sus ejemplares
+        </p>
+      </div>
+      <p-button
+        label="Nuevo Libro"
+        icon="pi pi-plus"
+        severity="primary"
+        [style]="{ 'border-radius': '10px', padding: '0.75rem 1.5rem' }"
+        (onClick)="nuevoLibro()"
+      >
+      </p-button>
+    </div>
+
+    <p-table
+      [value]="libros"
+      [loading]="loading"
+      [rows]="10"
+      [paginator]="true"
+      styleClass="p-datatable-sm"
+      [tableStyle]="{ 'min-width': '60rem' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Título</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">ISBN</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Categoría</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Autores</th>
+          <th
+            style="background: #f8fafc; color: #475569; font-weight: 700; width: 140px"
+            class="text-center"
+          >
+            Acciones
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-libro>
+        <tr>
+          <td>
+            <div style="font-weight: 600; color: #1e293b">{{ libro.titulo }}</div>
+            <small style="color: #64748b">Año: {{ libro.anio_publicacion }}</small>
+          </td>
+          <td>
+            <code
+              style="
+                background: #f1f5f9;
+                padding: 2px 6px;
+                border-radius: 4px;
+                color: #475569;
+                font-size: 0.85rem;
+              "
+            >
+              {{ libro.isbn }}
+            </code>
+          </td>
+          <td>
+            <p-tag
+              [value]="libro.categoria?.nombre || 'Sin categoría'"
+              [severity]="libro.categoria ? 'info' : 'secondary'"
+              [rounded]="true"
+            >
+            </p-tag>
+          </td>
+          <td>
+            <div style="display: flex; flex-wrap: wrap; gap: 4px">
+              <ng-container *ngIf="libro.autores?.length; else sinAutores">
+                <span
+                  *ngFor="let a of libro.autores; let last = last"
+                  style="color: #64748b; font-size: 0.9rem"
+                >
+                  {{ a.nombre }} {{ a.apellido }}{{ !last ? ',' : '' }}
+                </span>
+              </ng-container>
+              <ng-template #sinAutores>
+                <span style="color: #cbd5e1; font-style: italic">Sin autores</span>
+              </ng-template>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; justify-content: center; gap: 4px">
+              <p-button
+                icon="pi pi-pencil"
+                severity="warn"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="editarLibro(libro)"
+              ></p-button>
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="eliminarLibro(libro.id_libro)"
+              ></p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '480px' }"
+  styleClass="p-fluid shadow-lg"
+>
+  <ng-template pTemplate="header">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 1.25rem; font-weight: 700; color: #1e293b">
+        {{ modoEdicion ? 'Actualizar Libro' : 'Registrar Libro' }}
+      </span>
+      <span style="font-size: 0.875rem; color: #64748b"
+        >Ingrese los detalles técnicos del ejemplar</span
+      >
+    </div>
+  </ng-template>
+
+  <div style="padding: 1.5rem 0; display: flex; flex-direction: column; gap: 2rem">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem">
+      <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem">
+        <span
+          style="
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          "
+        >
+          Detalles del Título
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem">Título del Libro</label>
+        <input
+          pInputText
+          [(ngModel)]="libroForm.titulo"
+          placeholder="Ej. Cien años de soledad"
+          style="padding: 0.75rem; border-radius: 8px"
+        />
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem">ISBN</label>
+        <div style="position: relative; display: flex; align-items: center">
+          <i class="pi pi-barcode" style="position: absolute; left: 12px; color: #94a3b8"></i>
+          <input
+            pInputText
+            [(ngModel)]="libroForm.isbn"
+            placeholder="978-3-16-148410-0"
+            style="padding: 0.75rem 0.75rem 0.75rem 2.5rem; border-radius: 8px; width: 100%"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1.25rem">
+      <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem">
+        <span
+          style="
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          "
+        >
+          Clasificación y Fecha
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem"
+          >Año de Publicación</label
+        >
+        <input
+          type="number"
+          pInputText
+          [(ngModel)]="libroForm.anio_publicacion"
+          placeholder="Ej. 1967"
+          style="padding: 0.75rem; border-radius: 8px"
+        />
+      </div>
+
+      <div
+        style="background: #f8fafc; border-radius: 8px; padding: 1rem; border: 1px dashed #cbd5e1"
+      >
+        <div style="display: flex; gap: 10px; align-items: flex-start">
+          <i class="pi pi-info-circle" style="color: #3b82f6; margin-top: 2px"></i>
+          <small style="color: #64748b; line-height: 1.4">
+            La asociación de <strong>Categorías</strong> y <strong>Autores</strong> se realiza desde
+            el panel de edición avanzada una vez creado el registro base.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+      "
+    >
+      <p-button
+        label="Cancelar"
+        [text]="true"
+        severity="secondary"
+        (onClick)="visible = false"
+      ></p-button>
+      <p-button
+        label="Guardar Libro"
+        severity="success"
+        icon="pi pi-save"
+        [style]="{ padding: '0.75rem 2rem', 'border-radius': '8px' }"
+        (onClick)="guardarLibro()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

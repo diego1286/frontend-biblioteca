@@ -1,0 +1,216 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div style="padding: 1.5rem">
+  <div
+    style="
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      "
+    >
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #1e293b">
+          Gestión de Autores
+        </h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.95rem">
+          Administra los escritores y sus nacionalidades
+        </p>
+      </div>
+      <p-button
+        label="Nuevo Autor"
+        icon="pi pi-plus"
+        severity="primary"
+        [style]="{ 'border-radius': '10px', padding: '0.75rem 1.5rem' }"
+        (onClick)="nuevoAutor()"
+      >
+      </p-button>
+    </div>
+
+    <p-table
+      [value]="autores"
+      [loading]="loading"
+      [rows]="10"
+      [paginator]="true"
+      styleClass="p-datatable-sm"
+      [tableStyle]="{ 'min-width': '50rem' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Nombre Completo</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Nacionalidad</th>
+          <th
+            style="background: #f8fafc; color: #475569; font-weight: 700; width: 140px"
+            class="text-center"
+          >
+            Acciones
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-autor>
+        <tr style="transition: background 0.2s">
+          <td style="color: #334155">
+            <div style="font-weight: 600">{{ autor.nombre }} {{ autor.apellido }}</div>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <i class="pi pi-map-marker" style="color: #3b82f6; font-size: 0.85rem"></i>
+              <span style="color: #64748b">{{ autor.nacionalidad }}</span>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; justify-content: center; gap: 8px">
+              <p-button
+                icon="pi pi-pencil"
+                severity="warn"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="editarAutor(autor)"
+              >
+              </p-button>
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="eliminarAutor(autor.id_autor)"
+              >
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="3" style="text-align: center; padding: 3rem; color: #94a3b8">
+            <i class="pi pi-users" style="font-size: 2rem; display: block; margin-bottom: 1rem"></i>
+            No se encontraron autores en la base de datos.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '450px' }"
+  styleClass="p-fluid shadow-lg"
+>
+  <ng-template pTemplate="header">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 1.25rem; font-weight: 700; color: #1e293b">
+        {{ modoEdicion ? 'Editar Autor' : 'Registrar Nuevo Autor' }}
+      </span>
+      <span style="font-size: 0.875rem; color: #64748b">Información biográfica básica</span>
+    </div>
+  </ng-template>
+
+  <div style="padding: 1.5rem 0; display: flex; flex-direction: column; gap: 2rem">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem">
+      <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem">
+        <span
+          style="
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          "
+        >
+          Identificación
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem">Nombre(s)</label>
+        <input
+          pInputText
+          [(ngModel)]="autorForm.nombre"
+          placeholder="Ej. Gabriel"
+          style="padding: 0.75rem; border-radius: 8px"
+        />
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem">Apellido(s)</label>
+        <input
+          pInputText
+          [(ngModel)]="autorForm.apellido"
+          placeholder="Ej. García Márquez"
+          style="padding: 0.75rem; border-radius: 8px"
+        />
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1.25rem">
+      <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem">
+        <span
+          style="
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          "
+        >
+          Información de Origen
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem">Nacionalidad</label>
+        <p-select
+          [options]="nacionalidades"
+          [(ngModel)]="autorForm.nacionalidad"
+          placeholder="Seleccione un país"
+          appendTo="body"
+          [style]="{ 'border-radius': '8px' }"
+        >
+        </p-select>
+        <div style="display: flex; align-items: center; gap: 6px; color: #64748b; margin-top: 4px">
+          <i class="pi pi-globe" style="font-size: 0.75rem"></i>
+          <span style="font-size: 0.75rem; font-style: italic">País de nacimiento del autor</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+      "
+    >
+      <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="visible = false">
+      </p-button>
+      <p-button
+        label="Guardar Autor"
+        severity="success"
+        icon="pi pi-save"
+        [style]="{ padding: '0.75rem 2rem', 'border-radius': '8px' }"
+        (onClick)="guardar()"
+      >
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,256 @@
+<p-toast></p-toast>
+
+<div style="padding: 1.5rem">
+  <div
+    style="
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      "
+    >
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #1e293b">
+          Control de Préstamos
+        </h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.95rem">
+          Seguimiento de circulación de libros y devoluciones
+        </p>
+      </div>
+      <p-button
+        label="Registrar Préstamo"
+        icon="pi pi-plus"
+        severity="primary"
+        [style]="{ 'border-radius': '10px', padding: '0.75rem 1.5rem' }"
+        (onClick)="nuevo()"
+      >
+      </p-button>
+    </div>
+
+    <p-table
+      [value]="prestamos"
+      [loading]="loading"
+      [rows]="10"
+      [paginator]="true"
+      styleClass="p-datatable-sm"
+      [tableStyle]="{ 'min-width': '65rem' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Usuario / Lector</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Fecha Préstamo</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Entrega Estimada</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700; text-align: center">
+            Estado
+          </th>
+          <th
+            style="background: #f8fafc; color: #475569; font-weight: 700; width: 180px"
+            class="text-center"
+          >
+            Acciones
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-p>
+        <tr style="transition: background 0.2s">
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div
+                style="
+                  background: #e2e8f0;
+                  width: 32px;
+                  height: 32px;
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <i class="pi pi-user" style="color: #64748b; font-size: 0.8rem"></i>
+              </div>
+              <div style="font-weight: 600; color: #334155">{{ p.id_usuario }}</div>
+            </div>
+          </td>
+          <td style="color: #64748b">
+            <i class="pi pi-calendar-plus mr-2" style="font-size: 0.85rem; color: #3b82f6"></i>
+            {{ p.fecha_prestamo | date: 'dd/MM/yyyy' }}
+          </td>
+          <td style="color: #64748b">
+            <i class="pi pi-calendar-minus mr-2" style="font-size: 0.85rem; color: #ef4444"></i>
+            {{ p.fecha_devolucion_estimada | date: 'dd/MM/yyyy' }}
+          </td>
+          <td style="text-align: center">
+            <p-tag
+              [value]="p.estado"
+              [severity]="getSeverity(p.estado)"
+              [rounded]="true"
+              styleClass="px-3"
+            >
+            </p-tag>
+          </td>
+          <td>
+            <div style="display: flex; justify-content: center; gap: 6px">
+              <p-button
+                *ngIf="p.estado !== 'DEVUELTO'"
+                icon="pi pi-undo"
+                severity="success"
+                [text]="true"
+                [rounded]="true"
+                pTooltip="Marcar Devolución"
+                (onClick)="devolver(p)"
+              >
+              </p-button>
+
+              <p-button
+                icon="pi pi-pencil"
+                severity="warn"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="editar(p)"
+              >
+              </p-button>
+
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="eliminar(p.id_prestamo)"
+              >
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 3rem; color: #94a3b8">
+            <i class="pi pi-book" style="font-size: 2rem; display: block; margin-bottom: 1rem"></i>
+            No se registran préstamos activos.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '450px' }"
+  styleClass="p-fluid shadow-lg"
+>
+  <ng-template pTemplate="header">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 1.25rem; font-weight: 700; color: #1e293b">
+        {{ modoEdicion ? 'Actualizar Préstamo' : 'Nuevo Préstamo' }}
+      </span>
+      <span style="font-size: 0.875rem; color: #64748b">Información de asignación y tiempos</span>
+    </div>
+  </ng-template>
+
+  <div style="padding: 1.5rem 0; display: flex; flex-direction: column; gap: 2rem">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem">
+      <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem">
+        <span
+          style="font-size: 0.75rem; font-weight: 800; color: #3b82f6; text-transform: uppercase"
+          >Beneficiario</span
+        >
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem"
+          >ID Usuario / Lector</label
+        >
+        <div style="position: relative; display: flex; align-items: center">
+          <i class="pi pi-id-card" style="position: absolute; left: 12px; color: #94a3b8"></i>
+          <input
+            pInputText
+            [(ngModel)]="prestamoForm.id_usuario"
+            placeholder="ID del lector"
+            style="padding-left: 2.5rem; border-radius: 8px"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1.25rem">
+      <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem">
+        <span
+          style="font-size: 0.75rem; font-weight: 800; color: #3b82f6; text-transform: uppercase"
+          >Fechas del Servicio</span
+        >
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem">Fecha de Préstamo</label>
+        <input
+          type="date"
+          pInputText
+          [(ngModel)]="prestamoForm.fecha_prestamo"
+          style="border-radius: 8px"
+        />
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem"
+          >Devolución Estimada</label
+        >
+        <input
+          type="date"
+          pInputText
+          [(ngModel)]="prestamoForm.fecha_devolucion_estimada"
+          style="border-radius: 8px"
+        />
+      </div>
+
+      <div *ngIf="modoEdicion" style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem">Estado Actual</label>
+        <p-select
+          [options]="estados"
+          [(ngModel)]="prestamoForm.estado"
+          styleClass="border-round-lg"
+        ></p-select>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+      "
+    >
+      <p-button
+        label="Cancelar"
+        [text]="true"
+        severity="secondary"
+        (onClick)="visible = false"
+      ></p-button>
+      <p-button
+        label="Guardar Registro"
+        severity="success"
+        icon="pi pi-check"
+        [style]="{ padding: '0.75rem 2rem', 'border-radius': '8px' }"
+        (onClick)="guardar()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,17 @@
+<div class="login-wrapper">
+  <p-card header="Biblioteca">
+    <div class="field">
+      <label>Usuario</label>
+      <input pInputText [(ngModel)]="usuario" placeholder="Usuario" />
+    </div>
+
+    <div class="field mt-3">
+      <label>Contraseña</label>
+      <p-password [(ngModel)]="password" [feedback]="false"> </p-password>
+    </div>
+
+    <div class="mt-4">
+      <p-button label="Ingresar" (onClick)="login()"> </p-button>
+    </div>
+  </p-card>
+</div>
