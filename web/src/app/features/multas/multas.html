@@ -1,0 +1,194 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div style="padding: 1.5rem">
+  <div
+    style="
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      "
+    >
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #1e293b">
+          Gestión de Multas
+        </h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.95rem">
+          Sanciones pecuniarias por retrasos o daños
+        </p>
+      </div>
+      <p-button
+        label="Registrar Multa"
+        icon="pi pi-plus"
+        [style]="{
+          background: '#10b981',
+          border: 'none',
+          'border-radius': '10px',
+          padding: '0.75rem 1.5rem',
+        }"
+        (onClick)="nuevaMulta()"
+      >
+      </p-button>
+    </div>
+
+    <p-table
+      [value]="multas"
+      [loading]="loading"
+      [rows]="10"
+      [paginator]="true"
+      styleClass="p-datatable-sm"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">ID Préstamo</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Motivo</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Monto</th>
+          <th
+            style="background: #f8fafc; color: #475569; font-weight: 700; width: 140px"
+            class="text-center"
+          >
+            Acciones
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-m>
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <i class="pi pi-ticket" style="color: #64748b"></i>
+              <span style="font-family: monospace; font-weight: 600">{{ m.id_prestamo }}</span>
+            </div>
+          </td>
+          <td>
+            <span [class]="'motivo-badge ' + m.motivo">{{ m.motivo }}</span>
+          </td>
+          <td style="font-weight: 700; color: #ef4444">
+            {{ m.monto | currency: 'USD' }}
+          </td>
+          <td class="text-center">
+            <div style="display: flex; justify-content: center; gap: 4px">
+              <p-button
+                icon="pi pi-pencil"
+                [text]="true"
+                [rounded]="true"
+                severity="warn"
+                (onClick)="editarMulta(m)"
+              ></p-button>
+              <p-button
+                icon="pi pi-trash"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                (onClick)="eliminar(m.id_multa)"
+              ></p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [style]="{ width: '450px' }"
+  styleClass="p-fluid shadow-lg"
+>
+  <ng-template pTemplate="header">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 1.25rem; font-weight: 700; color: #1e293b">
+        {{ modoEdicion ? 'Actualizar Sanción' : 'Nueva Sanción' }}
+      </span>
+      <span style="font-size: 0.875rem; color: #64748b"
+        >Ingrese los detalles de la multa pecuniaria</span
+      >
+    </div>
+  </ng-template>
+
+  <div style="padding: 1.5rem 0; display: flex; flex-direction: column; gap: 1.5rem">
+    <div class="field" *ngIf="!modoEdicion">
+      <label style="font-weight: 600; color: #334155; margin-bottom: 0.5rem; display: block"
+        >ID del Préstamo Relacionado</label
+      >
+      <div style="position: relative; display: flex; align-items: center">
+        <i class="pi pi-link" style="position: absolute; left: 12px; color: #94a3b8"></i>
+        <input
+          pInputText
+          [(ngModel)]="multaForm.id_prestamo"
+          placeholder="UUID del préstamo"
+          style="padding-left: 2.5rem; border-radius: 8px"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label style="font-weight: 600; color: #334155; margin-bottom: 0.5rem; display: block"
+        >Motivo de la Multa</label
+      >
+      <p-select
+        [options]="motivos"
+        [(ngModel)]="multaForm.motivo"
+        placeholder="Seleccione motivo"
+        styleClass="border-round-lg"
+      ></p-select>
+    </div>
+
+    <div class="field">
+      <label style="font-weight: 600; color: #334155; margin-bottom: 0.5rem; display: block"
+        >Monto a Pagar</label
+      >
+      <p-inputNumber
+        [(ngModel)]="multaForm.monto"
+        mode="currency"
+        currency="USD"
+        locale="en-US"
+        [min]="0"
+        placeholder="0.00"
+        inputStyleClass="border-round-lg"
+      ></p-inputNumber>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+      "
+    >
+      <p-button
+        label="Cancelar"
+        [text]="true"
+        severity="secondary"
+        (onClick)="visible = false"
+      ></p-button>
+      <p-button
+        label="Guardar Registro"
+        icon="pi pi-check"
+        [style]="{
+          background: '#10b981',
+          border: 'none',
+          padding: '0.75rem 2rem',
+          'border-radius': '8px',
+        }"
+        (onClick)="guardar()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

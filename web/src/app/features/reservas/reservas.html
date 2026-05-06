@@ -1,0 +1,252 @@
+<p-toast></p-toast>
+
+<div style="padding: 1.5rem">
+  <div
+    style="
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      "
+    >
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #1e293b">
+          Gestión de Reservas
+        </h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.95rem">
+          Control de disponibilidad y apartado de ejemplares
+        </p>
+      </div>
+      <p-button
+        label="Nueva Reserva"
+        icon="pi pi-plus"
+        [style]="{
+          background: '#10b981',
+          border: 'none',
+          'border-radius': '10px',
+          padding: '0.75rem 1.5rem',
+        }"
+        (onClick)="nuevaReserva()"
+      >
+      </p-button>
+    </div>
+
+    <p-table
+      [value]="reservas"
+      [loading]="loading"
+      [rows]="10"
+      [paginator]="true"
+      styleClass="p-datatable-sm"
+      [tableStyle]="{ 'min-width': '60rem' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Lector</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Libro (ID)</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700; text-align: center">
+            Estado
+          </th>
+          <th
+            style="background: #f8fafc; color: #475569; font-weight: 700; width: 220px"
+            class="text-center"
+          >
+            Acciones
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-reserva>
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div
+                style="
+                  background: #f0fdf4;
+                  width: 32px;
+                  height: 32px;
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <i class="pi pi-user" style="color: #10b981; font-size: 0.8rem"></i>
+              </div>
+              <span style="font-weight: 600; color: #334155">{{ reserva.id_usuario }}</span>
+            </div>
+          </td>
+          <td style="color: #64748b">
+            <i class="pi pi-book mr-2" style="font-size: 0.85rem"></i>
+            {{ reserva.id_libro }}
+          </td>
+          <td style="text-align: center">
+            <p-tag
+              [value]="reserva.estado"
+              [severity]="getSeverity(reserva.estado)"
+              [rounded]="true"
+              styleClass="px-3"
+            ></p-tag>
+          </td>
+          <td>
+            <div style="display: flex; justify-content: center; gap: 4px">
+              <p-button
+                *ngIf="reserva.estado === 'ACTIVA'"
+                icon="pi pi-check-circle"
+                [text]="true"
+                [rounded]="true"
+                severity="success"
+                pTooltip="Confirmar"
+                (onClick)="confirmar(reserva)"
+              ></p-button>
+
+              <p-button
+                icon="pi pi-pencil"
+                [text]="true"
+                [rounded]="true"
+                severity="warn"
+                (onClick)="editarReserva(reserva)"
+              ></p-button>
+
+              <p-button
+                *ngIf="reserva.estado === 'ACTIVA'"
+                icon="pi pi-times-circle"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                pTooltip="Cancelar"
+                (onClick)="cancelar(reserva)"
+              ></p-button>
+
+              <p-button
+                icon="pi pi-trash"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                (onClick)="eliminar(reserva.id_reserva)"
+              ></p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="4" style="text-align: center; padding: 3rem; color: #94a3b8">
+            <i class="pi pi-inbox" style="font-size: 2rem; display: block; margin-bottom: 1rem"></i>
+            No hay reservas registradas.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [style]="{ width: '450px' }"
+  styleClass="p-fluid shadow-lg"
+>
+  <ng-template pTemplate="header">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 1.25rem; font-weight: 700; color: #1e293b">
+        {{ modoEdicion ? 'Actualizar Reserva' : 'Nueva Reserva' }}
+      </span>
+      <span style="font-size: 0.875rem; color: #64748b">Asignación de ejemplar a lector</span>
+    </div>
+  </ng-template>
+
+  <div style="padding: 1.5rem 0; display: flex; flex-direction: column; gap: 1.5rem">
+    <div class="field" *ngIf="!modoEdicion">
+      <label style="font-weight: 600; color: #334155; margin-bottom: 0.5rem; display: block"
+        >ID Usuario / Lector</label
+      >
+      <span class="p-input-icon-left">
+        <i class="pi pi-id-card"></i>
+        <input
+          pInputText
+          [(ngModel)]="reservaForm.id_usuario"
+          placeholder="Ingrese el ID del lector"
+          style="border-radius: 8px"
+        />
+      </span>
+    </div>
+
+    <div class="field" *ngIf="!modoEdicion">
+      <label style="font-weight: 600; color: #334155; margin-bottom: 0.5rem; display: block"
+        >ID Libro / Ejemplar</label
+      >
+      <span class="p-input-icon-left">
+        <i class="pi pi-book"></i>
+        <input
+          pInputText
+          [(ngModel)]="reservaForm.id_libro"
+          placeholder="Ingrese el ID del libro"
+          style="border-radius: 8px"
+        />
+      </span>
+    </div>
+
+    <div class="field" *ngIf="modoEdicion">
+      <label style="font-weight: 600; color: #334155; margin-bottom: 0.5rem; display: block"
+        >Estado de la Reserva</label
+      >
+      <p-select
+        [options]="estados"
+        [(ngModel)]="reservaForm.estado"
+        placeholder="Seleccione un estado"
+        styleClass="border-round-lg"
+      ></p-select>
+    </div>
+
+    <div
+      style="background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px dashed #e2e8f0"
+      *ngIf="!modoEdicion"
+    >
+      <small style="color: #64748b">
+        <i class="pi pi-info-circle mr-1"></i>
+        La reserva se creará con estado <b>ACTIVA</b> por defecto.
+      </small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+      "
+    >
+      <p-button
+        label="Cancelar"
+        [text]="true"
+        severity="secondary"
+        (onClick)="visible = false"
+      ></p-button>
+      <p-button
+        label="Guardar Reserva"
+        icon="pi pi-check"
+        [style]="{
+          background: '#10b981',
+          border: 'none',
+          padding: '0.75rem 2rem',
+          'border-radius': '8px',
+        }"
+        (onClick)="guardar()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

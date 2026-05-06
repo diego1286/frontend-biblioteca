@@ -1,0 +1,60 @@
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Fondo elegante */
+  background: linear-gradient(135deg, #f5f7fa, #e4e7ec);
+}
+
+/* Card */
+:host ::ng-deep .p-card {
+  width: 360px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  padding: 1rem;
+}
+
+/* Header */
+:host ::ng-deep .p-card-title {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+/* Campos */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+/* Inputs */
+:host ::ng-deep input.p-inputtext,
+:host ::ng-deep .p-password input {
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* Botón */
+:host ::ng-deep .p-button {
+  width: 100%;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+/* Espaciado */
+.mt-3 {
+  margin-top: 1rem;
+}
+
+.mt-4 {
+  margin-top: 1.5rem;
+}

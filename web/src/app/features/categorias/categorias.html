@@ -1,0 +1,185 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div style="padding: 1.5rem">
+  <div
+    style="
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+      "
+    >
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 1.75rem; font-weight: 700; color: #1e293b">
+          Gestión de Categorías
+        </h1>
+        <p style="margin: 0; color: #64748b; font-size: 0.95rem">
+          Administra las clasificaciones de tus productos
+        </p>
+      </div>
+      <p-button
+        label="Nueva Categoría"
+        icon="pi pi-plus"
+        severity="primary"
+        [style]="{ 'border-radius': '10px', padding: '0.75rem 1.5rem' }"
+        (onClick)="nuevaCategoria()"
+      >
+      </p-button>
+    </div>
+
+    <p-table
+      [value]="categorias"
+      [loading]="loading"
+      [rows]="10"
+      [paginator]="true"
+      styleClass="p-datatable-sm"
+      [tableStyle]="{ 'min-width': '50rem' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Nombre</th>
+          <th style="background: #f8fafc; color: #475569; font-weight: 700">Descripción</th>
+          <th
+            style="background: #f8fafc; color: #475569; font-weight: 700; width: 120px"
+            class="text-center"
+          >
+            Acciones
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-cat>
+        <tr style="transition: background 0.2s">
+          <td style="font-weight: 600; color: #334155">{{ cat.nombre }}</td>
+          <td style="color: #64748b">{{ cat.descripcion || '-' }}</td>
+          <td>
+            <div style="display: flex; justify-content: center; gap: 8px">
+              <p-button
+                icon="pi pi-pencil"
+                severity="warn"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="editarCategoria(cat)"
+              >
+              </p-button>
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="eliminarCategoria(cat.id_categoria)"
+              >
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="3" style="text-align: center; padding: 3rem; color: #94a3b8">
+            <i
+              class="pi pi-folder-open"
+              style="font-size: 2rem; display: block; margin-bottom: 1rem"
+            ></i>
+            No hay categorías registradas.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '450px' }"
+  styleClass="p-fluid shadow-lg"
+>
+  <ng-template pTemplate="header">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 1.25rem; font-weight: 700; color: #1e293b">
+        {{ modoEdicion ? 'Editar Categoría' : 'Nueva Categoría' }}
+      </span>
+      <span style="font-size: 0.875rem; color: #64748b">Información general de la categoría</span>
+    </div>
+  </ng-template>
+
+  <div style="padding: 1.5rem 0; display: flex; flex-direction: column; gap: 1.5rem">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem">
+      <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 0.5rem">
+        <span
+          style="
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          "
+        >
+          Detalles Principales
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem"
+          >Nombre de Categoría</label
+        >
+        <input
+          pInputText
+          [(ngModel)]="categoriaForm.nombre"
+          placeholder="Ej. Electrónica"
+          style="padding: 0.75rem; border-radius: 8px"
+        />
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem">
+        <label style="font-weight: 600; color: #334155; font-size: 0.9rem"
+          >Descripción (Opcional)</label
+        >
+        <textarea
+          pInputTextarea
+          [(ngModel)]="categoriaForm.descripcion"
+          placeholder="Breve descripción de los productos..."
+          rows="3"
+          style="padding: 0.75rem; border-radius: 8px; resize: none"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div
+      style="
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+      "
+    >
+      <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="visible = false">
+      </p-button>
+      <p-button
+        label="Guardar Cambios"
+        severity="success"
+        icon="pi pi-save"
+        [style]="{ padding: '0.75rem 1.5rem', 'border-radius': '8px' }"
+        (onClick)="guardarCategoria()"
+      >
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
